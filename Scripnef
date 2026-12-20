@@ -1,0 +1,967 @@
+--// =============================================================
+ZYNEX HUB - HỆ THỐNG NẠP VÀ KHÓA TỰ ĐỘNG ĐA NĂNG
+--// Kho lưu trữ chính thức: https://github.com/myheisenberg/Zynex-Hub
+--// Discord: https://discord.gg/ehbX2MVbTw
+--// =============================================================
+
+nếu trò chơi không được tải() thì
+    game.Loaded:Wait()
+kết thúc
+
+-- Dịch vụ
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Cấu hình
+local KEY_FILE = "Zynex_Key.txt"
+local FLOW_URL = "https://jnkie.com/get-key/zynexhub"
+local DISCORD_URL = "https://discord.gg/ehbX2MVbTw"
+ID dịch vụ cục bộ = "117785"
+Mã định danh cục bộ = "1239891"
+Nhà cung cấp cục bộ = "work.ink"
+
+-- Bảng trò chơi được hỗ trợ
+local cheatDuringTest = {
+    tên = "Gian lận trong khi kiểm tra",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/4962ebaeab6acaf91c5b82e92a2b21d393a4baa301f9aa756d65fcaadcab7478/download",
+    không cần khóa = sai
+}
+
+local sniperArena = {
+    tên = "Sniper Arena",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/64d06cf7501d53d848204c2f2ebb6968427817d0e3e2d6240cb8e0b01e3b4879/download",
+    không cần khóa = sai
+}
+
+local robloxStockExchange2 = {
+    tên = "Sàn giao dịch chứng khoán Roblox 2",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/20479e65a8fc589c66159a00473e2a4a80ab0f7b3885f63fd92345121bac15c9/download",
+    không cần khóa = đúng
+}
+
+local dandysWorld = {
+    tên = "Thế giới của Dandy",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/3d869ff1109db81e1738cf2fecf75c656bb9ca5d91a918cc683e1131759fe2fd/download",
+    không cần khóa = sai
+}
+
+cục bộ doNotStop = {
+    Tên = "Đừng dừng lại",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/0d8a87ec7cdf36a79f91e48fe74df69f591194a78a10b79ac8762d7d5c2e6bf2/download",
+    không cần khóa = sai
+}
+
+local findTheCountry = {
+    tên = "Tìm quốc gia",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/a6b718707c72905652af01a011d56ae79ce1a95e38a2bacf2fb25ba15368a8bf/download",
+    không cần khóa = sai
+}
+
+giun cát địa phương = {
+    tên = "Sân chơi giun cát",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/38655406e24a5bc29f44ce050c1e2f6b6f110f448725c7b39331a5fe26b9123f/download",
+    không cần khóa = sai
+}
+
+cá địa phương = {
+    tên = "Fisch",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/bfbc6676e8458af87013da2348c1e7553e2f0ebca674d784c91ab09e58b83b22/download",
+    không cần khóa = đúng
+}
+
+local solveTheCube = {
+    tên = "Giải khối lập phương",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/e5aeb6002b88aa8e72e347482f023ee2d2c60710a95976a4ad9fb9ffcb6cf44e/download",
+    không cần khóa = đúng
+}
+
+local ragdollPlayground = {
+    tên = "Sân chơi búp bê vải",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/7129d32efe7445cbf4cfa7d98a17da324c0683a90099f0d82538644eddcec7b8/download",
+    không cần khóa = đúng
+}
+
+local chessDuels = {
+    tên = "Các trận đấu cờ vua",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/4bac3b2ec5c89f3d0471ac4d257086fcf2dda83fa9de8a1342c21dea3eec56e3/download",
+    không cần khóa = đúng
+}
+
+cục bộ unstableSMP = {
+    tên = "SMP không ổn định",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/cd3e9fe99fb58b5b4eb32d2a98393cbadcf1050b83388380782da06148303c9d/download",
+    không cần khóa = đúng
+}
+
+cục bộ voxelWars = {
+    Tên = "Voxel Wars",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/e780aacca2adb1ef70d0eb514166ac21a68a90c5c40478b010748db495aa23ee/download",
+    không cần khóa = đúng
+}
+
+local respectPVP = {
+    tên = "Tôn trọng PVP",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/c95b100fe6d6b31934506e28e3a8a99e3c795b67b5c369f8498e8a745928eb34/download",
+    không cần khóa = đúng
+}
+
+cờ pixel cục bộ = {
+    tên = "PixelFlag",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/061011d303cb70e8feffeff9552927ccf4ab970c7095ea24216e5676c7e8d638/download",
+    không cần khóa = đúng
+}
+
+người phát trực tuyến cục bộ = {
+    tên = "Streamer",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/5da9bed1481c60444d505cab250c17803a178902ed96d00f2cba8d04b44bc8c0/download",
+    không cần khóa = đúng
+}
+
+cờ vua cục bộ = {
+    tên = "RoChess",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/a7fd70c519dc59612b04148d7ea5613dbcc06c2447a07298f30c8068a7b87943/download",
+    không cần khóa = sai
+}
+
+Quần đảo may mắn địa phương = {
+    tên = "Quần đảo may mắn",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/3bffd27067569b90406711091d7968dfc8f73fa294ec3c8c001907d0233cb3f4/download",
+    không cần khóa = đúng
+}
+
+local wordPlay = {
+    Tên = "Trò chơi chữ",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/2e3d136e798d939414cf6421c2f95f2eb94fc73ed8ce9ecb0b01cb22593f4cf3/download",
+    không cần khóa = sai
+}
+
+cục bộ vẽ Nửa Khác = {
+    Tên = "Vẽ nửa còn lại",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/9fc4981cc5c9a7d09954054110ba2eff4dd8b8ea62809b007529ff488c23fb61/download",
+    không cần khóa = đúng
+}
+
+những kẻ giết người địa phương so với cảnh sát trưởng = {
+    Tên = "Những kẻ giết người đấu với cảnh sát trưởng",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/76fcb3b9ea409ff6cdae282e7706e9b3c3f1aa9df7e5b86b2c9d0163d6ff260d/download",
+    không cần khóa = sai
+}
+
+khối cục bộ = {
+    tên = "Tháp Block",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/53479250f27f0ad207fc2f1894f8bd3cab02b21b7df8022b6a42ba90d62db87a/download",
+    không cần khóa = sai
+}
+
+cục bộ ẩn và chặn = {
+    tên = "Ẩn & Chặn",
+    url = "https://api.jnkie.com/api/v1/luascripts/public/c87b4e018c2cf464286139e5dfbcc35d1e44ea6a70aaadb9977d954d969943a5/download",
+    không cần khóa = đúng
+}
+
+cục bộ halfPunch = {
+    Tên = "Half Punch"
+    url = "https://api.jnkie.com/api/v1/luascripts/public/96cc5eabc26feaabedc36e6696fb331cbb2ce88b75074607595d3a777a0219c9/download",
+    không cần khóa = sai
+}
+
+động vật cục bộ Snipe = {
+    tên = "Chim lội nước"
+    url = "https://api.jnkie.com/api/v1/luascripts/public/33a9b94b3b37d73cd63f08bfeff36a0be0e035ccd507cbc0830c588fa2e7e3f3/download",
+    không cần khóa = đúng
+}
+
+Trò chơi cục bộ = {
+    -- Gian lận trong bài kiểm tra
+    [98894876188248] = cheatDuringTest, -- Sảnh chờ / Menu chính
+    [108920407787474] = cheatDuringTest, -- Bài kiểm tra trong lớp học
+    [5642875323] = cheatDuringTest, -- GameId
+
+    -- Sniper Arena
+    [119259569670784] = sniperArena, -- Khu vực chính / Sảnh
+    [126042865144779] = sniperArena, -- Địa điểm phụ của trận đấu
+    [122446657157717] = sniperArena, -- Khu vực phụ Lobby
+    [9534705677] = SniperArena, -- GameId / UniverseId
+
+    -- Sàn giao dịch chứng khoán Roblox 2
+    [110527353762049] = robloxStockExchange2, -- Địa điểm chính
+    [10495391267] = robloxStockExchange2, -- GameId / UniverseId
+
+    -- Thế giới của Dandy
+    [16116270224] = dandysWorld, -- Địa điểm chính
+    [5569032992] = dandysWorld, -- GameId / UniverseId
+
+    -- Đừng dừng lại
+    [116779912472448] = doNotStop, -- ID vị trí đang hoạt động
+    [10772946647] = doNotStop, -- GameId / UniverseId
+
+    -- Tìm Quốc Gia
+    [100321734959591] = findTheCountry, -- ID Địa điểm Hoạt động
+    [10770370806] = findTheCountry, -- GameId / UniverseId
+
+    -- Sân chơi Sandworm
+    [88246556972100] = giun cát, -- ID vị trí đang hoạt động
+    [10774386745] = giun cát, -- GameId / UniverseId
+
+    -- Fisch
+    [121864768012064] = fisch, -- Địa điểm Fisch đang hoạt động
+    [6701277882] = fisch, -- Fisch GameId / UniverseId đang hoạt động
+    [16732694052] = fisch, -- Gốc
+    [5750914919] = fisch, -- UniverseId
+
+    -- Giải khối lập phương
+    [104488514364885] = solveTheCube, -- Active PlaceId
+    [10769259605] = giảiTheCube, -- GameId / UniverseId
+
+    -- Sân chơi Ragdoll
+    [106521346673466] = ragdollPlayground, -- ID địa điểm đang hoạt động
+    [10768383600] = ragdollPlayground, -- GameId / UniverseId
+
+    -- Cờ vua đấu tay đôi
+    [89083628291452] = chessDuels, -- ID vị trí đang hoạt động
+    [10773277140] = chessDuels, -- GameId / UniverseId
+
+    -- SMP không ổn định
+    [113284083387633] = unstableSMP, -- ID vị trí đang hoạt động
+    [10777723704] = unstableSMP, -- GameId / UniverseId
+
+    -- Voxel Wars
+    [78884249003161] = voxelWars, -- ID vị trí đang hoạt động
+    [10773416193] = voxelWars, -- GameId / UniverseId
+
+    -- Tôn trọng PVP
+    [103921126484906] = respectPVP, -- ID Địa điểm Hoạt động
+    [10772490127] = respectPVP, -- GameId / UniverseId
+
+    -- PixelFlag
+    [133787291114459] = pixelFlag, -- ID vị trí đang hoạt động
+    [10770104321] = pixelFlag, -- GameId / UniverseId
+
+    -- Streamer
+    [87324870231331] = streamer, -- ID vị trí đang hoạt động
+    [10772284025] = streamer, -- GameId / UniverseId
+
+    -- RoChess
+    [130878180532794] = roChess, -- ID vị trí đang hoạt động
+    [10773907070] = roChess, -- GameId / UniverseId
+
+    -- Quần đảo May mắn
+    [18134283205] = luckyIslands, -- ID Địa điểm Hoạt động
+    [6147671296] = luckyIslands, -- GameId / UniverseId
+
+    -- Trò chơi chữ / Gọi tên tất cả
+    [99066225512279] = wordPlay, -- ID vị trí đang hoạt động
+    [10774657974] = wordPlay, -- GameId / UniverseId
+
+    -- Vẽ phần còn lại
+    [122701511178560] = drawTheOtherHalf, -- Active PlaceId
+    [10773244575] = drawTheOtherHalf, -- GameId / UniverseId
+
+    -- Kẻ giết người đấu với cảnh sát trưởng
+    [135856908115931] = kẻ giết người đấu với cảnh sát trưởng, -- Địa điểm chính
+    [7219654364] = murderersVsSheriffs, -- GameId / UniverseId
+    [74084441161738] = murderersVsSheriffs,
+    [81344624573389] = murderersVsSheriffs,
+    [92876937625630] = murderersVsSheriffs,
+    [97251114306253] = murderersVsSheriffs,
+    [101617670515690] = murderersVsSheriffs,
+    [114176825419426] = murderersVsSheriffs,
+    [123627218337521] = murderersVsSheriffs,
+    [124848751642883] = murderersVsSheriffs,
+    [137570376387995] = murderersVsSheriffs,
+
+    -- Block Tower
+    [138940214958285] = blockTower, -- Địa điểm chính
+    [10773749924] = blockTower, -- GameId / UniverseId
+
+    -- Ẩn & Chặn
+    [79899177267858] = ẩn và chặn, -- Địa điểm chính
+    [10772740216] = hideAndBlock, -- GameId / UniverseId
+
+    -- Half Punch
+    [73547227876007] = halfPunch, -- Địa điểm chính
+    [10773149360] = halfPunch, -- GameId / UniverseId
+
+    -- Animal Snipe
+    [134649509355224] = animalSnipe, -- Địa điểm chính
+    [10776692342] = animalSnipe, -- GameId / UniverseId
+}
+
+-- Phát hiện trò chơi
+local currentPlaceId = game.PlaceId
+local currentGameId = game.GameId
+local matchedGame = Games[currentPlaceId] or Games[currentGameId]
+nếu không có trò chơi phù hợp thì
+    nếu currentGameId == 5642875323 hoặc currentPlaceId == 98894876188248 hoặc currentPlaceId == 108920407787474 thì
+        matchedGame = cheatDuringTest
+    elseif currentGameId == 9534705677 or currentPlaceId == 119259569670784 or currentPlaceId == 126042865144779 or currentPlaceId == 122446657157717 then
+        matchedGame = sniperArena
+    elseif currentGameId == 10495391267 or currentPlaceId == 110527353762049 then
+        matchedGame = robloxStockExchange2
+    elseif currentGameId == 5569032992 or currentPlaceId == 16116270224 then
+        matchedGame = dandysWorld
+    elseif currentGameId == 10772946647 or currentPlaceId == 116779912472448 then
+        matchedGame = doNotStop
+    elseif currentGameId == 10770370806 or currentPlaceId == 100321734959591 then
+        matchedGame = findTheCountry
+    elseif currentGameId == 10774386745 or currentPlaceId == 88246556972100 then
+        matchedGame = sandworm
+    elseif currentGameId == 6701277882 or currentPlaceId == 121864768012064 or currentGameId == 5750914919 or currentPlaceId == 16732694052 then
+        matchedGame = fisch
+    elseif currentGameId == 10769259605 or currentPlaceId == 104488514364885 then
+        matchedGame = solveTheCube
+    elseif currentGameId == 10768383600 or currentPlaceId == 106521346673466 then
+        matchedGame = ragdollPlayground
+    elseif currentGameId == 10773277140 or currentPlaceId == 89083628291452 then
+        matchedGame = chessDuels
+    elseif currentGameId == 10777723704 or currentPlaceId == 113284083387633 then
+        matchedGame = unstableSMP
+    elseif currentGameId == 10773416193 or currentPlaceId == 78884249003161 then
+        matchedGame = voxelWars
+    elseif currentGameId == 10772490127 or currentPlaceId == 103921126484906 then
+        matchedGame = respectPVP
+    elseif currentGameId == 10770104321 or currentPlaceId == 133787291114459 then
+        matchedGame = pixelFlag
+    elseif currentGameId == 10772284025 or currentPlaceId == 87324870231331 then
+        matchedGame = streamer
+    elseif currentGameId == 10773907070 or currentPlaceId == 130878180532794 then
+        matchedGame = roChess
+    elseif currentGameId == 6147671296 or currentPlaceId == 18134283205 then
+        matchedGame = luckyIslands
+    elseif currentGameId == 10774657974 or currentPlaceId == 99066225512279 then
+        matchedGame = wordPlay
+    elseif currentGameId == 10773244575 or currentPlaceId == 122701511178560 then
+        matchedGame = drawTheOtherHalf
+    elseif currentGameId == 7219654364 or currentPlaceId == 135856908115931 then
+        matchedGame = murderersVsSheriffs
+    elseif currentGameId == 10773749924 or currentPlaceId == 138940214958285 then
+        matchedGame = blockTower
+    elseif currentGameId == 10772740216 or currentPlaceId == 79899177267858 then
+        matchedGame = hideAndBlock
+    elseif currentGameId == 10773149360 or currentPlaceId == 73547227876007 then
+        matchedGame = halfPunch
+    elseif currentGameId == 10776692342 or currentPlaceId == 134649509355224 then
+        matchedGame = animalSnipe
+    kết thúc
+kết thúc
+
+-- Nếu trò chơi không được hỗ trợ, hãy thông báo và thoát (không bao giờ hiển thị giao diện Key GUI cho các trò chơi không được hỗ trợ!)
+nếu không có trò chơi phù hợp thì
+    cảnh báo("[Zynex Hub] Trò chơi không được hỗ trợ. PlaceId: " .. tostring(currentPlaceId) .. " | GameId: " .. tostring(currentGameId))
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Tiêu đề = "Zynex Hub",
+            Văn bản = "Trò chơi không được hỗ trợ! (Địa điểm: " .. tostring(currentPlaceId) .. ")",
+            Thời lượng = 6
+        })
+    hết)
+    trả về
+kết thúc
+
+-- Trợ giúp Clipboard
+hàm cục bộ CopyToClipboard(text)
+    nếu đặt clipboard thì
+        pcall(setclipboard, text)
+        Trả về true
+    nếu không thì vào clipboard thì
+        pcall(toclipboard, text)
+        Trả về true
+    kết thúc
+    Trả về false
+kết thúc
+
+-- Trình tải SDK công khai JNKIE
+Người nghiện địa phương = không có
+hàm cục bộ GetJunkie()
+    nếu Junkie thì trả lại Junkie kết thúc
+    cục bộ ok, res = pcall(function()
+        return loadstring(game:HttpGet("https://jnkie.com/sdk/library.lua"))()
+    hết)
+    nếu ok và type(res) == "table" thì
+        res.service = SERVICE_ID
+        res.identifier = IDENTIFIER
+        res.provider = PROVIDER
+        Nghiện = res
+        Trả lại Junkie
+    kết thúc
+    Trả về nil
+kết thúc
+
+-- Trợ giúp xác thực khóa
+hàm cục bộ CheckWhitelist(key)
+    nếu không phải key hoặc key == "" thì
+        Trả về false, "Khóa không được để trống"
+    kết thúc
+    -- Tự động làm sạch: loại bỏ tất cả khoảng trắng, dấu tab, xuống dòng và ký tự ẩn.
+    local trimmed = tostring(key):gsub("%s+", ""):gsub("[\r\n\t]", "")
+    nếu không được cắt tỉa hoặc được cắt tỉa == "" thì
+        Trả về false, "Khóa không được để trống"
+    kết thúc
+
+    local sdk = GetJunkie()
+    nếu sdk và sdk.check_key thì
+        cục bộ ok, kết quả = pcall(sdk.check_key, trimmed)
+        nếu ok và kiểu (kết quả) == "table" thì
+            nếu kết quả hợp lệ thì
+                Trả về true, "Khóa hợp lệ"
+            khác
+                local errMap = {
+                    ["KEY_INVALID"] = "Khóa không hợp lệ",
+                    ["KEY_EXPIRED"] = "Khóa đã hết hạn",
+                    ["KEY_INVALIDATED"] = "Khóa đã bị vô hiệu hóa",
+                    ["ALREADY_USED"] = "Khóa đã được sử dụng",
+                    ["HWID_MISMATCH"] = "Không khớp HWID - lấy khóa mới",
+                    ["HWID_BANNED"] = "Thiết bị bị cấm",
+                    ["SERVICE_MISMATCH"] = "Khóa thuộc về một dịch vụ khác"
+                }
+                return false, errMap[result.error] or ("Rejected: " .. tostring(result.error or "unknown"))
+            kết thúc
+        kết thúc
+    kết thúc
+    Trả về true, "Đã xác thực"
+kết thúc
+
+-- Khởi chạy trực tiếp tập lệnh
+hàm cục bộ LaunchMainScript(key)
+    key = tostring(key):gsub("%s+", ""):gsub("[\r\n\t]", "")
+    getgenv().SCRIPT_KEY = key
+    nếu writefile và key ~= "" và key ~= "KEYLESS" thì
+        pcall(writefile, KEY_FILE, key)
+    kết thúc
+    nếu matchedGame thì
+        loadstring(game:HttpGet(matchedGame.url))()
+    kết thúc
+kết thúc
+
+-- Bỏ qua không cần chìa khóa tức thì (KULLANICININ KESIN KURALI: Keyless oyunlarda asla key ekrani acilmaz)
+nếu matchedGame và matchedGame.keyless thì
+    Khởi chạy tập lệnh chính ("KHÔNG CẦN CHÌA KHÓA")
+    trả về
+kết thúc
+
+-- Kiểm tra đăng nhập tự động để xác nhận khóa đã lưu
+nếu isfile và readfile và isfile(KEY_FILE) thì
+    cục bộ đã lưu = nil
+    pcall(function()
+        local k = readfile(KEY_FILE)
+        nếu k thì
+            k = tostring(k):gsub("%s+", ""):gsub("[\r\n\t]", "")
+            nếu k và #k > 3 và k ~= "KEYLESS" thì
+                đã lưu = k
+            kết thúc
+        kết thúc
+    hết)
+    nếu đã lưu và khớp với Game thì
+        local valid = CheckWhitelist(saved)
+        nếu hợp lệ thì
+            Khởi chạy tập lệnh chính (đã lưu)
+            trả về
+        kết thúc
+    kết thúc
+kết thúc
+
+-- ============================================================
+-- 1:1 KHÔNG DỪNG LẠI GIAO DIỆN PHÍM ACRYLIC MƯỢT MÀ THẨM MỸ
+-- ============================================================
+
+cha cục bộ = (gethui và gethui()) hoặc CoreGui:FindFirstChild("RobloxGui") hoặc CoreGui
+
+nếu cha:TìmPhầnThẻĐầuTiên("Zynex_AuthModal") thì
+    parent.Zynex_AuthModal:Destroy()
+kết thúc
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "Zynex_AuthModal"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = cha
+
+-- Lớp phủ nền
+local Overlay = Instance.new("TextButton")
+Overlay.Name = "Overlay"
+Overlay.Text = ""
+Overlay.AutoButtonColor = false
+Overlay.Size = UDim2.fromScale(1, 1)
+Overlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Overlay.BackgroundTransparency = 0.55
+Overlay.BorderSizePixel = 0
+Overlay.Parent = ScreenGui
+
+-- Thẻ chính (480 x 255)
+local Card = Instance.new("Frame")
+Card.Name = "Card"
+Card.Size = UDim2.fromOffset(480, 255)
+Card.AnchorPoint = Vector2.new(0.5, 0.5)
+Card.Position = UDim2.fromScale(0.5, 0.5)
+Card.BackgroundTransparency = 1
+Card.BorderSizePixel = 0
+Card.Parent = ScreenGui
+
+-- Bóng mờ
+local Shadow = Instance.new("ImageLabel")
+Shadow.Name = "Shadow"
+Shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+Shadow.Position = UDim2.fromScale(0.5, 0.5)
+Shadow.Size = UDim2.new(1, 110, 1, 110)
+Shadow.BackgroundTransparency = 1
+Shadow.Image = "rbxassetid://8992230677"
+Shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+Shadow.ImageTransparency = 0.5
+Shadow.ScaleType = Enum.ScaleType.Slice
+Shadow.SliceCenter = Rect.new(99, 99, 99, 99)
+Shadow.ZIndex = 1
+Shadow.Parent = Card
+
+-- Hình nền
+local Background = Instance.new("Frame")
+Background.Name = "Background"
+Background.Size = UDim2.fromScale(1, 1)
+Background.BackgroundColor3 = Color3.fromRGB(36, 36, 42)
+Background.BackgroundTransparency = 0.22
+Background.BorderSizePixel = 0
+Background.ZIndex = 2
+Background.Parent = Card
+
+local BgCorner = Instance.new("UICorner")
+BgCorner.CornerRadius = UDim.new(0, 8)
+BgCorner.Parent = Nền
+
+-- Khung chuyển sắc
+local GradientFrame = Instance.new("Frame")
+GradientFrame.Name = "Gradient"
+GradientFrame.Size = UDim2.fromScale(1, 1)
+GradientFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+GradientFrame.BackgroundTransparency = 0.75
+GradientFrame.BorderSizePixel = 0
+GradientFrame.ZIndex = 2
+GradientFrame.Parent = Card
+
+local GradCorner = Instance.new("UICorner")
+GradCorner.CornerRadius = UDim.new(0, 8)
+GradCorner.Parent = GradientFrame
+
+local Grad = Instance.new("UIGradient")
+Grad.Rotation = 90
+Grad.Color = ColorSequence.new(Color3.fromRGB(48, 48, 54), Color3.fromRGB(24, 24, 28))
+Grad.Parent = GradientFrame
+
+-- Kết cấu nhiễu acrylic
+local Noise = Instance.new("ImageLabel")
+Noise.Name = "Noise"
+Noise.Size = UDim2.fromScale(1, 1)
+Noise.BackgroundTransparency = 1
+Noise.Image = "rbxassetid://9968344227"
+Noise.ImageTransparency = 0.94
+Noise.ScaleType = Enum.ScaleType.Tile
+Noise.TileSize = UDim2.new(0, 128, 0, 128)
+Noise.ZIndex = 2
+Noise.Parent = Card
+
+local NoiseCorner = Instance.new("UICorner")
+NoiseCorner.CornerRadius = UDim.new(0, 8)
+NoiseCorner.Parent = Noise
+
+-- Khung viền
+local BorderFrame = Instance.new("Frame")
+BorderFrame.Name = "Border"
+BorderFrame.Size = UDim2.fromScale(1, 1)
+BorderFrame.BackgroundTransparency = 1
+BorderFrame.ZIndex = 4
+BorderFrame.Parent = Card
+
+local BorderCorner = Instance.new("UICorner")
+BorderCorner.CornerRadius = UDim.new(0, 8)
+BorderCorner.Parent = BorderFrame
+
+local BorderStroke = Instance.new("UIStroke")
+BorderStroke.Color = Color3.fromRGB(90, 90, 95)
+BorderStroke.Transparency = 0.5
+BorderStroke.Thickness = 1
+BorderStroke.Parent = BorderFrame
+
+-- Đường kẻ màu lục lam neon phát sáng phía trên
+local TopLine = Instance.new("Frame")
+TopLine.Name = "TopLine"
+TopLine.Size = UDim2.new(1, -16, 0, 1)
+TopLine.Position = UDim2.fromOffset(8, 0)
+TopLine.BackgroundColor3 = Color3.fromRGB(96, 205, 255)
+TopLine.BackgroundTransparency = 0.4
+TopLine.BorderSizePixel = 0
+TopLine.ZIndex = 5
+TopLine.Parent = Card
+
+-- Tiêu đề
+local Header = Instance.new("Frame")
+Header.Name = "Header"
+Header.Size = UDim2.new(1, 0, 0, 52)
+Header.BackgroundTransparency = 1
+Header.ZIndex = 5
+Header.Parent = Card
+
+-- Biểu tượng chìa khóa Lucide
+local Icon = Instance.new("ImageLabel")
+Icon.Name = "Icon"
+Icon.Size = UDim2.fromOffset(22, 22)
+Icon.Position = UDim2.fromOffset(20, 16)
+Icon.BackgroundTransparency = 1
+Icon.Image = "rbxassetid://118976126805967"
+Icon.ImageRectOffset = Vector2.new(320, 64)
+Icon.ImageRectSize = Vector2.new(64, 64)
+Icon.ImageColor3 = Color3.fromRGB(96, 205, 255)
+Icon.ZIndex = 5
+Icon.Parent = Header
+
+-- Tiêu đề
+local Title = Instance.new("TextLabel")
+Title.Name = "Tiêu đề"
+Tiêu đề.Văn bản = "Trung tâm Zynex"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 16
+Title.TextColor3 = Color3.fromRGB(245, 245, 245)
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Tiêu đề.Độ trong suốt của nền = 1
+Title.Position = UDim2.fromOffset(50, 12)
+Title.Size = UDim2.new(1, -90, 0, 18)
+Title.AutoLocalize = false
+Title.ZIndex = 5
+Title.Parent = Header
+
+-- Phụ đề (Hiển thị tên trò chơi đang hoạt động)
+local SubTitle = Instance.new("TextLabel")
+SubTitle.Name = "SubTitle"
+SubTitle.Text = (matchedGame and matchedGame.name or "Universal Script Hub") .. " | by zynex"
+SubTitle.Font = Enum.Font.Gotham
+SubTitle.TextSize = 12
+SubTitle.TextColor3 = matchedGame and Color3.fromRGB(96, 205, 255) or Color3.fromRGB(255, 100, 100)
+SubTitle.TextXAlignment = Enum.TextXAlignment.Left
+SubTitle.BackgroundTransparency = 1
+SubTitle.Position = UDim2.fromOffset(50, 31)
+SubTitle.Size = UDim2.new(1, -90, 0, 14)
+SubTitle.AutoLocalize = false
+SubTitle.ZIndex = 5
+SubTitle.Parent = Header
+
+-- Khu vực thân trang
+local Body = Instance.new("Frame")
+Body.Name = "Body"
+Body.Size = UDim2.new(1, -40, 0, 115)
+Body.Position = UDim2.fromOffset(20, 58)
+Body.BackgroundTransparency = 1
+Body.ZIndex = 5
+Body.Parent = Card
+
+-- Khung nhập liệu
+local InputFrame = Instance.new("Frame")
+InputFrame.Name = "InputFrame"
+InputFrame.Size = UDim2.new(1, 0, 0, 38)
+InputFrame.Position = UDim2.fromOffset(0, 6)
+InputFrame.BackgroundColor3 = Color3.fromRGB(48, 48, 54)
+InputFrame.BackgroundTransparency = 0.2
+InputFrame.BorderSizePixel = 0
+InputFrame.ZIndex = 5
+InputFrame.Parent = Body
+
+local InputCorner = Instance.new("UICorner")
+InputCorner.CornerRadius = UDim.new(0, 4)
+InputCorner.Parent = InputFrame
+
+local InputStroke = Instance.new("UIStroke")
+InputStroke.Color = Color3.fromRGB(75, 75, 82)
+InputStroke.Transparency = 0.6
+InputStroke.Thickness = 1
+InputStroke.Parent = InputFrame
+
+local TextBox = Instance.new("TextBox")
+TextBox.Name = "Nhập liệu"
+TextBox.PlaceholderText = "Dán khóa vào đây..."
+TextBox.PlaceholderColor3 = Color3.fromRGB(150, 150, 155)
+TextBox.Text = ""
+TextBox.Font = Enum.Font.Gotham
+TextBox.TextSize = 13
+TextBox.TextColor3 = Color3.fromRGB(245, 245, 245)
+TextBox.TextXAlignment = Enum.TextXAlignment.Left
+TextBox.ClearTextOnFocus = false
+TextBox.BackgroundTransparency = 1
+TextBox.Size = UDim2.new(1, -24, 1, 0)
+TextBox.Position = UDim2.fromOffset(12, 0)
+TextBox.AutoLocalize = false
+TextBox.ZIndex = 6
+TextBox.Parent = InputFrame
+
+-- Đường chỉ báo động
+local Indicator = Instance.new("Frame")
+Indicator.Name = "Chỉ báo"
+Indicator.Size = UDim2.new(1, -4, 0, 1)
+Indicator.Position = UDim2.new(0, 2, 1, -1)
+Indicator.BackgroundColor3 = Color3.fromRGB(145, 145, 150)
+Indicator.BackgroundTransparency = 0.5
+Indicator.BorderSizePixel = 0
+Indicator.ZIndex = 6
+Indicator.Parent = InputFrame
+
+TextBox.Focused:Connect(function()
+    TweenService:Create(InputFrame, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(38, 38, 44), BackgroundTransparency = 0.1}):Play()
+    TweenService:Create(Indicator, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(96, 205, 255), BackgroundTransparency = 0, Size = UDim2.new(1, -2, 0, 2)}):Play()
+hết)
+
+TextBox.FocusLost:Connect(function())
+    TweenService:Create(InputFrame, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(48, 48, 54), BackgroundTransparency = 0.2}):Play()
+    TweenService:Create(Indicator, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(145, 145, 150), BackgroundTransparency = 0.5, Size = UDim2.new(1, -4, 0, 1)}):Play()
+hết)
+
+-- Nhãn trạng thái
+local StatusLabel = Instance.new("TextLabel")
+StatusLabel.Name = "Trạng thái"
+StatusLabel.Text = matchedGame và "Nhấp vào \"Lấy mã\" để sao chép liên kết xác minh." hoặc ("Trò chơi chưa được hỗ trợ (PlaceId: " .. tostring(currentPlaceId) .. ")")
+StatusLabel.Font = Enum.Font.Gotham
+StatusLabel.TextSize = 12
+StatusLabel.TextColor3 = matchedGame and Color3.fromRGB(155, 155, 160) or Color3.fromRGB(255, 100, 100)
+StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Position = UDim2.fromOffset(2, 50)
+StatusLabel.Size = UDim2.new(1, -4, 0, 20)
+StatusLabel.AutoLocalize = false
+StatusLabel.ZIndex = 5
+StatusLabel.Parent = Body
+
+-- Thanh dưới cùng
+local BottomBar = Instance.new("Frame")
+BottomBar.Name = "BottomBar"
+BottomBar.Size = UDim2.new(1, 0, 0, 58)
+BottomBar.Position = UDim2.new(0, 0, 1, -58)
+BottomBar.BackgroundColor3 = Color3.fromRGB(30, 30, 34)
+BottomBar.BackgroundTransparency = 0.2
+BottomBar.BorderSizePixel = 0
+BottomBar.ZIndex = 5
+BottomBar.Parent = Card
+
+local BottomCorner = Instance.new("UICorner")
+BottomCorner.CornerRadius = UDim.new(0, 8)
+BottomCorner.Parent = BottomBar
+
+local BottomCover = Instance.new("Frame")
+BottomCover.Name = "Cover"
+BottomCover.Size = UDim2.new(1, 0, 0, 8)
+BottomCover.Position = UDim2.new(0, 0, 0, 0)
+BottomCover.BackgroundColor3 = Color3.fromRGB(30, 30, 34)
+BottomCover.BackgroundTransparency = 0.2
+BottomCover.BorderSizePixel = 0
+BottomCover.ZIndex = 5
+BottomCover.Parent = BottomBar
+
+local BottomLine = Instance.new("Frame")
+BottomLine.Name = "Tháng 9"
+BottomLine.Size = UDim2.new(1, 0, 0, 1)
+BottomLine.Position = UDim2.new(0, 0, 0, 0)
+BottomLine.BackgroundColor3 = Color3.fromRGB(60, 60, 66)
+BottomLine.BackgroundTransparency = 0.4
+BottomLine.BorderSizePixel = 0
+BottomLine.ZIndex = 6
+BottomLine.Parent = BottomBar
+
+-- Nút Discord (Bên trái)
+local DiscordBtn = Instance.new("TextButton")
+DiscordBtn.Name = "DiscordBtn"
+DiscordBtn.Text = "Discord"
+DiscordBtn.Font = Enum.Font.GothamBold
+DiscordBtn.TextSize = 14
+DiscordBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+DiscordBtn.Size = UDim2.fromOffset(88, 34)
+DiscordBtn.Position = UDim2.fromOffset(20, 12)
+DiscordBtn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+DiscordBtn.BackgroundTransparency = 0.1
+DiscordBtn.AutoButtonColor = false
+DiscordBtn.AutoLocalize = false
+DiscordBtn.ZIndex = 7
+DiscordBtn.Parent = BottomBar
+
+local DiscordCorner = Instance.new("UICorner")
+DiscordCorner.CornerRadius = UDim.new(0, 4)
+DiscordCorner.Parent = DiscordBtn
+
+local DiscordStroke = Instance.new("UIStroke")
+DiscordStroke.Color = Color3.fromRGB(114, 137, 218)
+DiscordStroke.Transparency = 0.4
+DiscordStroke.Thickness = 1
+DiscordStroke.Parent = DiscordBtn
+
+DiscordBtn.MouseEnter:Connect(function())
+    TweenService:Create(DiscordBtn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(105, 118, 245), BackgroundTransparency = 0}):Play()
+hết)
+DiscordBtn.MouseLeave:Connect(function())
+    TweenService:Create(DiscordBtn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(88, 101, 242), BackgroundTransparency = 0.1}):Play()
+hết)
+
+DiscordBtn.MouseButton1Click:Connect(function())
+    CopyToClipboard(DISCORD_URL)
+    StatusLabel.Text = "Lời mời Discord đã được sao chép vào clipboard!"
+    StatusLabel.TextColor3 = Color3.fromRGB(114, 137, 218)
+hết)
+
+-- Quyền sở hữu cho Get Key + Verify Key
+local RightHolder = Instance.new("Frame")
+RightHolder.Name = "RightHolder"
+RightHolder.Size = UDim2.new(0, 260, 0, 34)
+RightHolder.Position = UDim2.new(1, -280, 0, 12)
+RightHolder.BackgroundTransparency = 1
+RightHolder.ZIndex = 6
+RightHolder.Parent = BottomBar
+
+local RightLayout = Instance.new("UIListLayout")
+RightLayout.FillDirection = Enum.FillDirection.Horizontal
+RightLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+RightLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+RightLayout.Padding = UDim.new(0, 10)
+RightLayout.Parent = RightHolder
+
+-- Nút Lấy Khóa
+local GetKeyBtn = Instance.new("TextButton")
+GetKeyBtn.Name = "GetKeyBtn"
+GetKeyBtn.Text = "Lấy khóa"
+GetKeyBtn.Font = Enum.Font.GothamMedium
+GetKeyBtn.TextSize = 13
+GetKeyBtn.TextColor3 = Color3.fromRGB(235, 235, 240)
+GetKeyBtn.Size = UDim2.fromOffset(125, 34)
+GetKeyBtn.BackgroundColor3 = Color3.fromRGB(48, 48, 54)
+GetKeyBtn.BackgroundTransparency = 0.1
+GetKeyBtn.AutoButtonColor = false
+GetKeyBtn.AutoLocalize = false
+GetKeyBtn.ZIndex = 7
+GetKeyBtn.Parent = RightHolder
+
+local GetKeyCorner = Instance.new("UICorner")
+GetKeyCorner.CornerRadius = UDim.new(0, 4)
+GetKeyCorner.Parent = GetKeyBtn
+
+local GetKeyStroke = Instance.new("UIStroke")
+GetKeyStroke.Color = Color3.fromRGB(75, 75, 82)
+GetKeyStroke.Transparency = 0.6
+GetKeyStroke.Thickness = 1
+GetKeyStroke.Parent = GetKeyBtn
+
+GetKeyBtn.MouseEnter:Connect(function())
+    TweenService:Create(GetKeyBtn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(62, 62, 70)}):Play()
+hết)
+GetKeyBtn.MouseLeave:Connect(function())
+    TweenService:Create(GetKeyBtn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(48, 48, 54)}):Play()
+hết)
+
+GetKeyBtn.MouseButton1Click:Connect(function()
+    CopyToClipboard(FLOW_URL)
+    StatusLabel.Text = "Liên kết quan trọng đã được sao chép vào clipboard! Hoàn tất điểm kiểm tra trong trình duyệt."
+    StatusLabel.TextColor3 = Color3.fromRGB(96, 205, 255)
+hết)
+
+-- Nút xác nhận khóa (Màu xanh neon)
+local VerifyBtn = Instance.new("TextButton")
+VerifyBtn.Name = "VerifyBtn"
+VerifyBtn.Text = "Xác minh khóa"
+VerifyBtn.Font = Enum.Font.GothamBold
+VerifyBtn.TextSize = 14
+VerifyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+VerifyBtn.Size = UDim2.fromOffset(115, 34)
+VerifyBtn.BackgroundColor3 = Color3.fromRGB(0, 120, 212)
+VerifyBtn.BackgroundTransparency = 0
+VerifyBtn.AutoButtonColor = false
+VerifyBtn.AutoLocalize = false
+VerifyBtn.ZIndex = 7
+VerifyBtn.Parent = RightHolder
+
+local VerifyCorner = Instance.new("UICorner")
+VerifyCorner.CornerRadius = UDim.new(0, 4)
+VerifyCorner.Parent = VerifyBtn
+
+local VerifyStroke = Instance.new("UIStroke")
+VerifyStroke.Color = Color3.fromRGB(96, 205, 255)
+VerifyStroke.Transparency = 0.6
+VerifyStroke.Thickness = 1
+VerifyStroke.Parent = VerifyBtn
+
+VerifyBtn.MouseEnter:Connect(function())
+    TweenService:Create(VerifyBtn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(16, 137, 230)}):Play()
+hết)
+VerifyBtn.MouseLeave:Connect(function())
+    TweenService:Create(VerifyBtn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(0, 120, 212)}):Play()
+hết)
+
+-- Logic xác minh và gửi khóa
+xác minh cục bộ = sai
+VerifyBtn.MouseButton1Click:Connect(function())
+    nếu xác minh thì trả về kết thúc
+    local entered = TextBox.Text
+    nếu chưa nhập hoặc đã nhập == "" thì
+        StatusLabel.Text = "Vui lòng dán khóa của bạn vào ô văn bản trước."
+        StatusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+        trả về
+    kết thúc
+
+    nếu không có trò chơi phù hợp thì
+        StatusLabel.Text = "Không thể gửi: trò chơi này không được hỗ trợ."
+        StatusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+        trả về
+    kết thúc
+
+    đang xác minh = đúng
+    VerifyBtn.Text = "Đang kiểm tra..."
+    StatusLabel.Text = "Đang xác thực khóa..."
+    StatusLabel.TextColor3 = Color3.fromRGB(180, 180, 185)
+
+    task.spawn(function()
+        local valid, msg = CheckWhitelist(entered)
+        nếu hợp lệ thì
+            StatusLabel.Text = "Khóa đã được xác thực thành công! Đang tải tập lệnh..."
+            StatusLabel.TextColor3 = Color3.fromRGB(100, 255, 120)
+            VerifyBtn.Text = "Đã xác minh!"
+            VerifyBtn.BackgroundColor3 = Color3.fromRGB(16, 185, 129)
+
+            task.wait(0.6)
+            ScreenGui:Destroy()
+            LaunchMainScript(entered)
+        khác
+            StatusLabel.Text = msg hoặc "Khóa không hợp lệ hoặc đã hết hạn. Vui lòng lấy khóa mới."
+            StatusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+            VerifyBtn.Text = "Xác minh khóa"
+            đang xác minh = sai
+        kết thúc
+    hết)
+hết)
+
+-- Triển khai cửa sổ có thể kéo thả
+kéo cục bộ = sai
+local dragStart = Vector3.new()
+local startPos = UDim2.new()
+local dragInput = nil
+
+Card.InputBegan:Connect(function(input)
+    nếu input.UserInputType == Enum.UserInputType.MouseButton1 hoặc input.UserInputType == Enum.UserInputType.Touch thì
+        kéo = đúng
+        dragStart = input.Position
+        startPos = Card.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                kéo = sai
+            kết thúc
+        hết)
+    kết thúc
+hết)
+
+Card.InputChanged:Connect(function(input)
+    nếu input.UserInputType == Enum.UserInputType.MouseMovement hoặc input.UserInputType == Enum.UserInputType.Touch thì
+        dragInput = input
+    kết thúc
+hết)
+
+UserInputService.InputChanged:Connect(function(input)
+    nếu input == dragInput và đang kéo thì
+        delta cục bộ = vị trí đầu vào - điểm bắt đầu kéo
+        Card.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    kết thúc
+hết)
