@@ -1,0 +1,485 @@
+
+--========================================================
+-- HOANG FIX LAG ULTIMATE | ALL FUNCTIONS
+-- Roblox Android Executor
+--========================================================
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Player = Players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+
+pcall(function()
+    local old = CoreGui:FindFirstChild("HOANG_FIX_LAG")
+    if old then old:Destroy() end
+end)
+
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "HOANG_FIX_LAG"
+GUI.ResetOnSpawn = false
+GUI.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local ok = pcall(function()
+    GUI.Parent = CoreGui
+end)
+if not ok then
+    GUI.Parent = Player:WaitForChild("PlayerGui")
+end
+
+local Theme = {
+    Background = Color3.fromRGB(31,31,34),
+    Header = Color3.fromRGB(23,23,26),
+    Card = Color3.fromRGB(46,46,50),
+    Button = Color3.fromRGB(65,65,70),
+    Text = Color3.fromRGB(245,245,245),
+    SubText = Color3.fromRGB(170,170,175),
+    Active = Color3.fromRGB(105,105,110)
+}
+
+local Window = Instance.new("Frame")
+Window.Size = UDim2.fromOffset(370,480)
+Window.Position = UDim2.new(0.5,-185,0.5,-240)
+Window.BackgroundColor3 = Theme.Background
+Window.BorderSizePixel = 0
+Window.Parent = GUI
+Instance.new("UICorner",Window).CornerRadius = UDim.new(0,8)
+
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1,0,0,43)
+Header.BackgroundColor3 = Theme.Header
+Header.BorderSizePixel = 0
+Header.Parent = Window
+
+local HeaderTitle = Instance.new("TextLabel")
+HeaderTitle.Size = UDim2.new(1,-55,1,0)
+HeaderTitle.Position = UDim2.fromOffset(12,0)
+HeaderTitle.BackgroundTransparency = 1
+HeaderTitle.Text = "HOANG FIX LAG"
+HeaderTitle.TextColor3 = Theme.Text
+HeaderTitle.Font = Enum.Font.GothamBold
+HeaderTitle.TextSize = 16
+HeaderTitle.TextXAlignment = Enum.TextXAlignment.Left
+HeaderTitle.Parent = Header
+
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.fromOffset(35,30)
+Close.Position = UDim2.new(1,-42,0,6)
+Close.BackgroundColor3 = Theme.Button
+Close.Text = "X"
+Close.TextColor3 = Theme.Text
+Close.Parent = Header
+Instance.new("UICorner",Close).CornerRadius = UDim.new(0,5)
+
+Close.Activated:Connect(function()
+    GUI:Destroy()
+end)
+
+-- DRAG
+local dragging, dragStart, startPos
+
+Header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch
+    or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = Window.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseMovement
+    ) then
+        local delta = input.Position - dragStart
+        Window.Position = UDim2.new(
+            startPos.X.Scale,startPos.X.Offset+delta.X,
+            startPos.Y.Scale,startPos.Y.Offset+delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch
+    or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- DATA
+local Original = {}
+local Enabled = {}
+local Connections = {}
+local FPSConnection
+local FPSLabel
+
+local function Save(obj,property)
+    Original[obj] = Original[obj] or {}
+    if Original[obj][property] == nil then
+        local success,value = pcall(function()
+            return obj[property]
+        end)
+        if success then Original[obj][property] = value end
+    end
+end
+
+local function Set(obj,property,value)
+    Save(obj,property)
+    pcall(function() obj[property] = value end)
+end
+
+local function Restore()
+    for obj,properties in pairs(Original) do
+        if obj and obj.Parent then
+            for property,value in pairs(properties) do
+                pcall(function() obj[property] = value end)
+            end
+        end
+    end
+    Original = {}
+end
+
+-- OPTIMIZER
+local function OptimizeObject(obj)
+    if Enabled.Shadows and obj:IsA("BasePart") then
+        Set(obj,"CastShadow",false)
+    end
+
+    if Enabled.Particles then
+        if obj:IsA("ParticleEmitter")
+        or obj:IsA("Trail")
+        or obj:IsA("Beam")
+        or obj:IsA("Smoke")
+        or obj:IsA("Fire")
+        or obj:IsA("Sparkles") then
+            Set(obj,"Enabled",false)
+        end
+    end
+
+    if Enabled.Lights then
+        if obj:IsA("PointLight")
+        or obj:IsA("SpotLight")
+        or obj:IsA("SurfaceLight") then
+            Set(obj,"Enabled",false)
+        end
+    end
+
+    if Enabled.PostEffects and obj:IsA("PostEffect") then
+        Set(obj,"Enabled",false)
+    end
+
+    if Enabled.Materials and obj:IsA("BasePart") then
+        Set(obj,"Material",Enum.Material.SmoothPlastic)
+        Set(obj,"Reflectance",0)
+    end
+
+    if Enabled.Textures then
+        if obj:IsA("Decal") or obj:IsA("Texture") then
+            Set(obj,"Transparency",1)
+        end
+    end
+end
+
+local function ApplyAll()
+    for _,obj in ipairs(game:GetDescendants()) do
+        OptimizeObject(obj)
+    end
+end
+
+local function Toggle(key,value)
+    Enabled[key] = value
+    Restore()
+    ApplyAll()
+end
+
+-- AUTO CLEAN
+local function AutoClean(value)
+    Enabled.AutoClean = value
+
+    if Connections.AutoClean then
+        Connections.AutoClean:Disconnect()
+        Connections.AutoClean = nil
+    end
+
+    if value then
+        Connections.AutoClean = game.DescendantAdded:Connect(function(obj)
+            task.defer(function()
+                if Enabled.AutoClean and obj.Parent then
+                    OptimizeObject(obj)
+                end
+            end)
+        end)
+    end
+end
+
+-- FPS
+local function FPSMonitor(value)
+    if FPSConnection then
+        FPSConnection:Disconnect()
+        FPSConnection = nil
+    end
+
+    if FPSLabel then
+        FPSLabel:Destroy()
+        FPSLabel = nil
+    end
+
+    if not value then return end
+
+    FPSLabel = Instance.new("TextLabel")
+    FPSLabel.Size = UDim2.fromOffset(100,26)
+    FPSLabel.Position = UDim2.new(1,-110,0,10)
+    FPSLabel.BackgroundColor3 = Theme.Header
+    FPSLabel.TextColor3 = Theme.Text
+    FPSLabel.Font = Enum.Font.GothamBold
+    FPSLabel.TextSize = 12
+    FPSLabel.Parent = GUI
+
+    local frames,elapsed = 0,0
+    FPSConnection = RunService.RenderStepped:Connect(function(dt)
+        frames += 1
+        elapsed += dt
+        if elapsed >= 1 then
+            FPSLabel.Text = "FPS: "..frames
+            frames,elapsed = 0,0
+        end
+    end)
+end
+
+-- UI SEARCH
+local Search = Instance.new("TextBox")
+Search.Size = UDim2.new(1,-16,0,30)
+Search.Position = UDim2.fromOffset(8,48)
+Search.BackgroundColor3 = Theme.Card
+Search.TextColor3 = Theme.Text
+Search.PlaceholderText = "Search functions..."
+Search.Text = ""
+Search.ClearTextOnFocus = false
+Search.Parent = Window
+Instance.new("UICorner",Search).CornerRadius = UDim.new(0,5)
+
+-- TABS
+local TabBar = Instance.new("ScrollingFrame")
+TabBar.Size = UDim2.new(1,-16,0,32)
+TabBar.Position = UDim2.fromOffset(8,84)
+TabBar.BackgroundTransparency = 1
+TabBar.BorderSizePixel = 0
+TabBar.ScrollBarThickness = 2
+TabBar.AutomaticCanvasSize = Enum.AutomaticSize.X
+TabBar.ScrollingDirection = Enum.ScrollingDirection.X
+TabBar.Parent = Window
+
+local TabLayout = Instance.new("UIListLayout")
+TabLayout.FillDirection = Enum.FillDirection.Horizontal
+TabLayout.Padding = UDim.new(0,5)
+TabLayout.Parent = TabBar
+
+local Content = Instance.new("ScrollingFrame")
+Content.Size = UDim2.new(1,-16,1,-188)
+Content.Position = UDim2.fromOffset(8,122)
+Content.BackgroundTransparency = 1
+Content.BorderSizePixel = 0
+Content.ScrollBarThickness = 3
+Content.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Content.CanvasSize = UDim2.new()
+Content.Parent = Window
+
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0,5)
+Layout.Parent = Content
+
+-- BUTTON CREATOR
+local function CreateButton(name,description,callback)
+    local Card = Instance.new("Frame")
+    Card.Name = name
+    Card.Size = UDim2.new(1,-5,0,55)
+    Card.BackgroundColor3 = Theme.Card
+    Card.BorderSizePixel = 0
+    Card.Parent = Content
+    Instance.new("UICorner",Card).CornerRadius = UDim.new(0,5)
+
+    local Title = Instance.new("TextLabel")
+    Title.Size = UDim2.new(0.7,0,0,25)
+    Title.Position = UDim2.fromOffset(9,4)
+    Title.BackgroundTransparency = 1
+    Title.Text = name
+    Title.TextColor3 = Theme.Text
+    Title.Font = Enum.Font.GothamMedium
+    Title.TextSize = 12
+    Title.TextXAlignment = Enum.TextXAlignment.Left
+    Title.Parent = Card
+
+    local Desc = Instance.new("TextLabel")
+    Desc.Size = UDim2.new(0.72,0,0,20)
+    Desc.Position = UDim2.fromOffset(9,27)
+    Desc.BackgroundTransparency = 1
+    Desc.Text = description
+    Desc.TextColor3 = Theme.SubText
+    Desc.Font = Enum.Font.Gotham
+    Desc.TextSize = 10
+    Desc.TextXAlignment = Enum.TextXAlignment.Left
+    Desc.Parent = Card
+
+    local Button = Instance.new("TextButton")
+    Button.Size = UDim2.fromOffset(45,24)
+    Button.Position = UDim2.new(1,-55,0.5,-12)
+    Button.BackgroundColor3 = Theme.Button
+    Button.Text = "OFF"
+    Button.TextColor3 = Theme.Text
+    Button.Font = Enum.Font.GothamBold
+    Button.TextSize = 10
+    Button.Parent = Card
+    Instance.new("UICorner",Button).CornerRadius = UDim.new(1,0)
+
+    local state = false
+    Button.Activated:Connect(function()
+        state = not state
+        Button.Text = state and "ON" or "OFF"
+        Button.BackgroundColor3 = state and Theme.Active or Theme.Button
+        callback(state)
+    end)
+
+    return Card
+end
+
+-- GROUPS
+local Groups = {
+    ["Local Fix Lag"] = {
+        {"Remove Shadows","Disable part shadows","Shadows"},
+        {"Remove Particles","Disable particles and effects","Particles"},
+        {"Disable Extra Lights","Disable extra lights","Lights"},
+        {"Remove Post Effects","Disable post effects","PostEffects"},
+        {"Low Materials","Simplify materials","Materials"},
+        {"Hide Textures","Hide decals and textures","Textures"}
+    },
+
+    ["Extra Fix Lag"] = {
+        {"FPS Booster X2","Visual optimization preset","Preset"},
+        {"FPS Booster X3","Visual optimization preset","Preset"},
+        {"FPS Booster X4","Visual optimization preset","Preset"},
+        {"FPS Booster X5","Visual optimization preset","Preset"},
+        {"FPS Booster X6","Visual optimization preset","Preset"},
+        {"Auto Optimize","Apply current optimizations","AutoOptimize"},
+        {"Auto Clean Effects","Clean newly added effects","AutoClean"},
+        {"FPS Counter","Display client FPS","FPS"}
+    },
+
+    ["Advanced Optimizer"] = {
+        {"Shadow Optimizer","Disable shadows","Shadows"},
+        {"Particle Cleaner","Disable effects","Particles"},
+        {"Lighting Optimizer","Disable extra lights","Lights"},
+        {"Texture Optimizer","Hide decals","Textures"},
+        {"Material Optimizer","Simplify materials","Materials"},
+        {"Post Processing Cleaner","Disable post effects","PostEffects"}
+    }
+}
+
+-- ALL FUNCTIONS BUTTON
+local AllButton = Instance.new("TextButton")
+AllButton.Name = "ALL_FUNCTIONS"
+AllButton.Size = UDim2.new(1,-16,0,34)
+AllButton.Position = UDim2.new(0,8,1,-42)
+AllButton.BackgroundColor3 = Theme.Button
+AllButton.Text = "ALL FUNCTIONS - ENABLE ALL"
+AllButton.TextColor3 = Theme.Text
+AllButton.TextSize = 12
+AllButton.Font = Enum.Font.GothamBold
+AllButton.Parent = Window
+Instance.new("UICorner",AllButton).CornerRadius = UDim.new(0,5)
+
+local allEnabled = false
+
+local function ApplyAllFunctions(value)
+    allEnabled = value
+
+    for _,key in ipairs({
+        "Shadows","Particles","Lights",
+        "PostEffects","Materials","Textures"
+    }) do
+        Enabled[key] = value
+    end
+
+    Restore()
+    ApplyAll()
+    AutoClean(value)
+
+    AllButton.Text = value
+        and "ALL FUNCTIONS - ENABLED"
+        or "ALL FUNCTIONS - ENABLE ALL"
+end
+
+AllButton.Activated:Connect(function()
+    ApplyAllFunctions(not allEnabled)
+end)
+
+-- FEATURE ROUTER
+local function Activate(key,value)
+    if key == "Shadows" or key == "Particles"
+    or key == "Lights" or key == "PostEffects"
+    or key == "Materials" or key == "Textures" then
+        Toggle(key,value)
+
+    elseif key == "AutoClean" then
+        AutoClean(value)
+
+    elseif key == "AutoOptimize" then
+        if value then ApplyAll() end
+
+    elseif key == "FPS" then
+        FPSMonitor(value)
+
+    elseif key == "Preset" then
+        if value then
+            ApplyAllFunctions(true)
+        end
+    end
+end
+
+local function ClearContent()
+    for _,child in ipairs(Content:GetChildren()) do
+        if child:IsA("Frame") then child:Destroy() end
+    end
+end
+
+local function ShowTab(tabName)
+    ClearContent()
+
+    for _,feature in ipairs(Groups[tabName] or {}) do
+        CreateButton(feature[1],feature[2],function(value)
+            Activate(feature[3],value)
+        end)
+    end
+end
+
+for tabName in pairs(Groups) do
+    local Tab = Instance.new("TextButton")
+    Tab.Size = UDim2.fromOffset(112,28)
+    Tab.BackgroundColor3 = Theme.Card
+    Tab.Text = tabName
+    Tab.TextColor3 = Theme.Text
+    Tab.TextSize = 10
+    Tab.Font = Enum.Font.GothamMedium
+    Tab.Parent = TabBar
+    Instance.new("UICorner",Tab).CornerRadius = UDim.new(0,4)
+
+    Tab.Activated:Connect(function()
+        ShowTab(tabName)
+    end)
+end
+
+Search:GetPropertyChangedSignal("Text"):Connect(function()
+    local query = string.lower(Search.Text)
+    for _,child in ipairs(Content:GetChildren()) do
+        if child:IsA("Frame") then
+            local title = child:FindFirstChildWhichIsA("TextLabel")
+            child.Visible = title and string.find(
+                string.lower(title.Text),query,1,true
+            ) ~= nil
+        end
+    end
+end)
+
+ShowTab("Local Fix Lag")
+
+print("HOANG FIX LAG - ALL FUNCTIONS READY")
