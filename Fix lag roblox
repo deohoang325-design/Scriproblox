@@ -1,0 +1,802 @@
+
+--==================================================
+-- HOANG FIX LAG
+-- Turbo Lite Fix Lag True V2 UI Recreation
+-- Roblox Executor | Android Compatible UI
+--==================================================
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Xoa menu cu
+local old = playerGui:FindFirstChild("HOANG_FIX_LAG")
+if old then old:Destroy() end
+
+--==================================================
+-- COLORS - GIU NGUYEN MAU GOC
+--==================================================
+
+local C = {
+    Window = Color3.fromRGB(43,43,46),
+    Header = Color3.fromRGB(42,42,45),
+    Card = Color3.fromRGB(65,65,69),
+    Sidebar = Color3.fromRGB(57,57,61),
+    Input = Color3.fromRGB(82,82,86),
+    White = Color3.fromRGB(238,238,240),
+    Gray = Color3.fromRGB(170,170,175),
+    Border = Color3.fromRGB(95,95,100),
+    Toggle = Color3.fromRGB(67,67,72),
+    Knob = Color3.fromRGB(145,145,150)
+}
+
+local function new(class, props, parent)
+    local obj = Instance.new(class)
+    for k,v in pairs(props) do
+        obj[k] = v
+    end
+    obj.Parent = parent
+    return obj
+end
+
+--==================================================
+-- SCREEN GUI
+--==================================================
+
+local gui = new("ScreenGui", {
+    Name = "HOANG_FIX_LAG",
+    ResetOnSpawn = false,
+    IgnoreGuiInset = true,
+    DisplayOrder = 999
+}, playerGui)
+
+--==================================================
+-- MAIN WINDOW
+--==================================================
+
+local main = new("Frame", {
+    Name = "Main",
+    AnchorPoint = Vector2.new(0.5,0.5),
+    Position = UDim2.fromScale(0.592,0.493),
+    Size = UDim2.fromOffset(836,650),
+    BackgroundColor3 = C.Window,
+    BackgroundTransparency = 0.10,
+    BorderSizePixel = 0,
+    ClipsDescendants = true
+}, gui)
+
+new("UICorner", {
+    CornerRadius = UDim.new(0,12)
+}, main)
+
+new("UIStroke", {
+    Color = C.Border,
+    Transparency = 0.65,
+    Thickness = 1
+}, main)
+
+local uiScale = new("UIScale", {
+    Scale = 1
+}, main)
+
+local function updateScale()
+    local camera = workspace.CurrentCamera
+    if not camera then return end
+
+    local size = camera.ViewportSize
+    uiScale.Scale = math.min(
+        (size.X - 16) / 836,
+        (size.Y - 16) / 650,
+        1
+    )
+end
+
+updateScale()
+
+if workspace.CurrentCamera then
+    workspace.CurrentCamera:GetPropertyChangedSignal(
+        "ViewportSize"
+    ):Connect(updateScale)
+end
+
+--==================================================
+-- HEADER
+--==================================================
+
+local header = new("Frame", {
+    Size = UDim2.new(1,0,0,64),
+    BackgroundColor3 = C.Header,
+    BackgroundTransparency = 0.04,
+    BorderSizePixel = 0
+}, main)
+
+new("TextLabel", {
+    Position = UDim2.fromOffset(25,0),
+    Size = UDim2.new(1,-180,1,0),
+    BackgroundTransparency = 1,
+    Text = "HOANG FIX LAG",
+    TextColor3 = Color3.fromRGB(190,190,195),
+    TextSize = 17,
+    Font = Enum.Font.Gotham,
+    TextXAlignment = Enum.TextXAlignment.Left
+}, header)
+
+new("Frame", {
+    Position = UDim2.new(0,0,1,-1),
+    Size = UDim2.new(1,0,0,1),
+    BackgroundColor3 = C.Border,
+    BackgroundTransparency = 0.65,
+    BorderSizePixel = 0
+}, header)
+
+local function headerButton(text, x, callback)
+    local b = new("TextButton", {
+        Position = UDim2.new(1,x,0,0),
+        Size = UDim2.fromOffset(45,64),
+        BackgroundTransparency = 1,
+        Text = text,
+        TextColor3 = C.White,
+        TextSize = 24,
+        Font = Enum.Font.Gotham
+    }, header)
+
+    b.MouseButton1Click:Connect(callback)
+end
+
+local minimized = false
+
+headerButton("—",-135,function()
+    minimized = not minimized
+    main.Size = minimized
+        and UDim2.fromOffset(836,64)
+        or UDim2.fromOffset(836,650)
+end)
+
+headerButton("□",-90,function()
+    main.Position = UDim2.fromScale(0.5,0.5)
+end)
+
+headerButton("×",-45,function()
+    gui:Destroy()
+end)
+
+--==================================================
+-- DRAG WINDOW
+--==================================================
+
+local dragging = false
+local dragStart
+local startPosition
+
+header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        dragging = true
+        dragStart = input.Position
+        startPosition = main.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+
+        local delta = input.Position - dragStart
+
+        main.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+--==================================================
+-- SIDEBAR
+--==================================================
+
+local sidebar = new("Frame", {
+    Position = UDim2.fromOffset(14,80),
+    Size = UDim2.new(0,200,1,-92),
+    BackgroundTransparency = 1
+}, main)
+
+local content = new("Frame", {
+    Position = UDim2.fromOffset(225,74),
+    Size = UDim2.new(1,-240,1,-88),
+    BackgroundTransparency = 1
+}, main)
+
+local pages = {}
+local tabs = {}
+
+local function makePage(name)
+    local page = new("ScrollingFrame", {
+        Name = name,
+        Size = UDim2.fromScale(1,1),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 4,
+        ScrollBarImageColor3 = Color3.fromRGB(150,150,155),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        CanvasSize = UDim2.new(0,0,0,0),
+        Visible = false
+    }, content)
+
+    new("UIPadding", {
+        PaddingRight = UDim.new(0,5),
+        PaddingBottom = UDim.new(0,8)
+    }, page)
+
+    new("UIListLayout", {
+        Padding = UDim.new(0,7),
+        SortOrder = Enum.SortOrder.LayoutOrder
+    }, page)
+
+    pages[name] = page
+    return page
+end
+
+local function makeTab(name,y)
+    local button = new("TextButton", {
+        Position = UDim2.fromOffset(0,y),
+        Size = UDim2.fromOffset(190,52),
+        BackgroundColor3 = C.Sidebar,
+        BackgroundTransparency = 1,
+        Text = "",
+        AutoButtonColor = false
+    }, sidebar)
+
+    new("UICorner", {
+        CornerRadius = UDim.new(0,7)
+    }, button)
+
+    local marker = new("Frame", {
+        Position = UDim2.fromOffset(0,10),
+        Size = UDim2.fromOffset(5,32),
+        BackgroundColor3 = C.White,
+        Visible = false,
+        BorderSizePixel = 0
+    }, button)
+
+    new("UICorner", {
+        CornerRadius = UDim.new(1,0)
+    }, marker)
+
+    new("TextLabel", {
+        Position = UDim2.fromOffset(14,0),
+        Size = UDim2.new(1,-15,1,0),
+        BackgroundTransparency = 1,
+        Text = name,
+        TextColor3 = C.White,
+        TextSize = 18,
+        Font = Enum.Font.Gotham,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, button)
+
+    tabs[name] = {
+        Button = button,
+        Marker = marker
+    }
+
+    return button
+end
+
+local localPage = makePage("Local Fix Lag")
+local classPage = makePage("Class Player")
+
+local localTab = makeTab("Local Fix Lag",35)
+local classTab = makeTab("Class Player",105)
+
+local function showPage(name)
+    for pageName,page in pairs(pages) do
+        page.Visible = pageName == name
+    end
+
+    for tabName,tab in pairs(tabs) do
+        local selected = tabName == name
+        tab.Marker.Visible = selected
+        tab.Button.BackgroundTransparency =
+            selected and 0.88 or 1
+    end
+end
+
+localTab.MouseButton1Click:Connect(function()
+    showPage("Local Fix Lag")
+end)
+
+classTab.MouseButton1Click:Connect(function()
+    showPage("Class Player")
+end)
+
+--==================================================
+-- PAGE TITLE
+--==================================================
+
+local function pageTitle(page,title)
+    new("TextLabel", {
+        Size = UDim2.new(1,0,0,55),
+        BackgroundTransparency = 1,
+        Text = title,
+        TextColor3 = C.White,
+        TextSize = 37,
+        Font = Enum.Font.GothamBold,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, page)
+end
+
+--==================================================
+-- CARD
+--==================================================
+
+local function makeCard(page,title,description,height)
+    local frame = new("Frame", {
+        Size = UDim2.new(1,-5,0,height or 64),
+        BackgroundColor3 = C.Card,
+        BackgroundTransparency = 0.10,
+        BorderSizePixel = 0
+    }, page)
+
+    new("UICorner", {
+        CornerRadius = UDim.new(0,8)
+    }, frame)
+
+    new("TextLabel", {
+        Position = UDim2.fromOffset(17,7),
+        Size = UDim2.new(1,-180,0,25),
+        BackgroundTransparency = 1,
+        Text = title,
+        TextColor3 = C.White,
+        TextSize = 17,
+        Font = Enum.Font.Gotham,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, frame)
+
+    if description and description ~= "" then
+        new("TextLabel", {
+            Position = UDim2.fromOffset(17,31),
+            Size = UDim2.new(1,-180,0,23),
+            BackgroundTransparency = 1,
+            Text = description,
+            TextColor3 = C.Gray,
+            TextSize = 15,
+            Font = Enum.Font.Gotham,
+            TextXAlignment = Enum.TextXAlignment.Left
+        }, frame)
+    end
+
+    return frame
+end
+
+--==================================================
+-- SWITCH
+--==================================================
+
+local function makeSwitch(frame,callback)
+    local button = new("TextButton", {
+        AnchorPoint = Vector2.new(1,0.5),
+        Position = UDim2.new(1,-15,0.5,0),
+        Size = UDim2.fromOffset(60,32),
+        BackgroundColor3 = C.Toggle,
+        Text = "",
+        AutoButtonColor = false
+    }, frame)
+
+    new("UICorner", {
+        CornerRadius = UDim.new(1,0)
+    }, button)
+
+    new("UIStroke", {
+        Color = Color3.fromRGB(110,110,115),
+        Transparency = 0.35,
+        Thickness = 1
+    }, button)
+
+    local knob = new("Frame", {
+        Position = UDim2.fromOffset(4,4),
+        Size = UDim2.fromOffset(24,24),
+        BackgroundColor3 = C.Knob,
+        BorderSizePixel = 0
+    }, button)
+
+    new("UICorner", {
+        CornerRadius = UDim.new(1,0)
+    }, knob)
+
+    local enabled = false
+
+    button.MouseButton1Click:Connect(function()
+        enabled = not enabled
+
+        button.BackgroundColor3 = enabled
+            and Color3.fromRGB(115,115,120)
+            or C.Toggle
+
+        knob.Position = enabled
+            and UDim2.new(1,-28,0,4)
+            or UDim2.fromOffset(4,4)
+
+        knob.BackgroundColor3 = enabled
+            and C.White or C.Knob
+
+        callback(enabled)
+    end)
+end
+
+--==================================================
+-- INPUT
+--==================================================
+
+local function makeInput(frame,default,callback)
+    local box = new("TextBox", {
+        AnchorPoint = Vector2.new(1,0.5),
+        Position = UDim2.new(1,-15,0.5,0),
+        Size = UDim2.fromOffset(165,42),
+        BackgroundColor3 = C.Input,
+        Text = default,
+        PlaceholderText = "Nhập Giá Trị",
+        TextColor3 = C.White,
+        PlaceholderColor3 = C.Gray,
+        TextSize = 17,
+        Font = Enum.Font.Gotham,
+        ClearTextOnFocus = false
+    }, frame)
+
+    new("UICorner", {
+        CornerRadius = UDim.new(0,6)
+    }, box)
+
+    box.FocusLost:Connect(function()
+        callback(box.Text)
+    end)
+end
+
+--==================================================
+-- GRAPHICS OPTIMIZER
+--==================================================
+
+local saved = {}
+
+local function remember(obj,property)
+    saved[obj] = saved[obj] or {}
+
+    if saved[obj][property] == nil then
+        local ok,value = pcall(function()
+            return obj[property]
+        end)
+
+        if ok then
+            saved[obj][property] = value
+        end
+    end
+end
+
+local function restoreGraphics()
+    for obj,properties in pairs(saved) do
+        if obj and obj.Parent then
+            for property,value in pairs(properties) do
+                pcall(function()
+                    obj[property] = value
+                end)
+            end
+        end
+    end
+
+    table.clear(saved)
+end
+
+local function applyGraphics(level)
+    restoreGraphics()
+
+    for _,obj in ipairs(workspace:GetDescendants()) do
+
+        if obj:IsA("BasePart") then
+            remember(obj,"CastShadow")
+            obj.CastShadow = false
+
+            if level >= 2 then
+                remember(obj,"Material")
+                obj.Material = Enum.Material.SmoothPlastic
+            end
+
+        elseif obj:IsA("ParticleEmitter")
+        or obj:IsA("Trail")
+        or obj:IsA("Beam")
+        or obj:IsA("Smoke")
+        or obj:IsA("Fire")
+        or obj:IsA("Sparkles") then
+
+            remember(obj,"Enabled")
+            obj.Enabled = false
+
+        elseif level >= 3 and (
+            obj:IsA("Decal") or obj:IsA("Texture")
+        ) then
+            remember(obj,"Transparency")
+            obj.Transparency = 1
+        end
+    end
+
+    remember(Lighting,"GlobalShadows")
+    remember(Lighting,"FogEnd")
+
+    Lighting.GlobalShadows = false
+    Lighting.FogEnd = 100000
+
+    if level >= 4 then
+        for _,obj in ipairs(Lighting:GetDescendants()) do
+            if obj:IsA("PostEffect") then
+                remember(obj,"Enabled")
+                obj.Enabled = false
+            end
+        end
+    end
+
+    if level >= 5 then
+        pcall(function()
+            settings().Rendering.QualityLevel =
+                Enum.QualityLevel.Level01
+        end)
+    end
+end
+
+--==================================================
+-- LOCAL FIX LAG PAGE
+--==================================================
+
+pageTitle(localPage,"Local Fix Lag")
+
+local function booster(title,description,level)
+    local row = makeCard(
+        localPage,title,description,64
+    )
+
+    local arrow = new("TextButton", {
+        AnchorPoint = Vector2.new(1,0.5),
+        Position = UDim2.new(1,-13,0.5,0),
+        Size = UDim2.fromOffset(35,45),
+        BackgroundTransparency = 1,
+        Text = "›",
+        TextColor3 = C.White,
+        TextSize = 34,
+        Font = Enum.Font.Gotham
+    }, row)
+
+    arrow.MouseButton1Click:Connect(function()
+        applyGraphics(level)
+        print(title.." applied")
+    end)
+end
+
+booster("Fix Lag X2 | Booster","Xoá 50% Đồ Hoạ",1)
+booster("Fix Lag X3 | Booster","Xoá 60% Đồ Hoạ",2)
+booster("Fix Lag X4 | Booster","Xoá 70% Đồ Hoạ",3)
+booster("Fix Lag X5 | Booster","Xoá 80% Đồ Hoạ",4)
+booster("Fix Lag X6 | Booster","Xoá 90% Đồ Hoạ",5)
+
+-- FPS DROPDOWN
+local fpsCard = makeCard(
+    localPage,"Set Booster FPS","Tăng FPS",64
+)
+
+local fpsValues = {30,60,90,120,144,240}
+local fpsIndex = 4
+
+local fpsButton = new("TextButton", {
+    AnchorPoint = Vector2.new(1,0.5),
+    Position = UDim2.new(1,-13,0.5,0),
+    Size = UDim2.fromOffset(130,40),
+    BackgroundColor3 = C.Input,
+    Text = "120      ﹀",
+    TextColor3 = C.White,
+    TextSize = 17,
+    Font = Enum.Font.Gotham
+}, fpsCard)
+
+new("UICorner", {
+    CornerRadius = UDim.new(0,6)
+}, fpsButton)
+
+fpsButton.MouseButton1Click:Connect(function()
+    fpsIndex = fpsIndex % #fpsValues + 1
+    local value = fpsValues[fpsIndex]
+
+    fpsButton.Text = tostring(value).."      ﹀"
+
+    if setfpscap then
+        pcall(setfpscap,value)
+    end
+end)
+
+-- SHOW FPS
+local showCard = makeCard(
+    localPage,"Show FPS","Hiển Thị FPS",64
+)
+
+local fpsLabel
+local fpsConnection
+
+makeSwitch(showCard,function(enabled)
+    if enabled then
+        fpsLabel = new("TextLabel", {
+            Position = UDim2.fromOffset(10,5),
+            Size = UDim2.fromOffset(110,25),
+            BackgroundTransparency = 1,
+            Text = "FPS: --",
+            TextColor3 = C.White,
+            TextSize = 16,
+            Font = Enum.Font.GothamBold
+        }, main)
+
+        local count = 0
+        local last = os.clock()
+
+        fpsConnection = RunService.RenderStepped:Connect(function()
+            count = count + 1
+
+            if os.clock()-last >= 1 then
+                if fpsLabel then
+                    fpsLabel.Text = "FPS: "..count
+                end
+
+                count = 0
+                last = os.clock()
+            end
+        end)
+    else
+        if fpsConnection then
+            fpsConnection:Disconnect()
+            fpsConnection = nil
+        end
+
+        if fpsLabel then
+            fpsLabel:Destroy()
+            fpsLabel = nil
+        end
+    end
+end)
+
+booster(
+    "Fix Lag Lite | Booster (New)",
+    "Làm Map Nhẹ, Đồ Map Lite, Very Good",
+    3
+)
+
+booster("Fix Lag X1 | Booster","Xoá 40% Đồ Hoạ",1)
+
+--==================================================
+-- CLASS PLAYER PAGE
+--==================================================
+
+pageTitle(classPage,"Class Player")
+
+local speed = 100
+local speedEnabled = false
+
+local speedCard = makeCard(
+    classPage,"Walk Speed","Chạy Nhanh",64
+)
+
+makeSwitch(speedCard,function(enabled)
+    speedEnabled = enabled
+
+    local character = player.Character
+    local humanoid = character
+        and character:FindFirstChildOfClass("Humanoid")
+
+    if humanoid then
+        humanoid.WalkSpeed = enabled and speed or 16
+    end
+end)
+
+local valueCard = makeCard(
+    classPage,"Walk Speed Value","Nhập Giá Trị",64
+)
+
+makeInput(valueCard,"100",function(value)
+    local number = tonumber(value)
+
+    if number then
+        speed = math.clamp(number,0,500)
+
+        if speedEnabled then
+            local character = player.Character
+            local humanoid = character
+                and character:FindFirstChildOfClass("Humanoid")
+
+            if humanoid then
+                humanoid.WalkSpeed = speed
+            end
+        end
+    end
+end)
+
+local oldLighting = {}
+
+local brightCard = makeCard(
+    classPage,"Day Bright","Chế Độ Sáng",64
+)
+
+makeSwitch(brightCard,function(enabled)
+    if enabled then
+        oldLighting.Brightness = Lighting.Brightness
+        oldLighting.ClockTime = Lighting.ClockTime
+        oldLighting.Ambient = Lighting.Ambient
+
+        Lighting.Brightness = 3
+        Lighting.ClockTime = 14
+        Lighting.Ambient = Color3.fromRGB(180,180,180)
+    else
+        if oldLighting.Brightness then
+            Lighting.Brightness = oldLighting.Brightness
+            Lighting.ClockTime = oldLighting.ClockTime
+            Lighting.Ambient = oldLighting.Ambient
+        end
+    end
+end)
+
+local shakeCard = makeCard(
+    classPage,"No Camera Shake",
+    "Không Bị Rung Màn Hình",64
+)
+
+makeSwitch(shakeCard,function(enabled)
+    warn("No Camera Shake requires game-specific camera integration.")
+end)
+
+local attackCard = makeCard(
+    classPage,"Fast Attack","Siêu Đánh Nhanh",64
+)
+
+makeSwitch(attackCard,function(enabled)
+    warn("Fast Attack requires game-specific combat integration.")
+end)
+
+local waterCard = makeCard(
+    classPage,"Walk on Water","Đi Trên Nước",64
+)
+
+makeSwitch(waterCard,function(enabled)
+    warn("Walk on Water requires game-specific water integration.")
+end)
+
+--==================================================
+-- RESPAWN SUPPORT
+--==================================================
+
+player.CharacterAdded:Connect(function(character)
+    task.wait(1)
+
+    if speedEnabled then
+        local humanoid = character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid.WalkSpeed = speed
+        end
+    end
+end)
+
+--==================================================
+-- START
+--==================================================
+
+showPage("Local Fix Lag")
+
+print("================================")
+print("       HOANG FIX LAG")
+print("       LOADED SUCCESSFULLY")
+print("================================")
