@@ -1,0 +1,674 @@
+
+--==================================================
+-- HOANG HUB | 99 ĐÊM TRONG RỪNG
+-- GUI Android Executor - Bring + Auto Farm + Fix Lag
+--==================================================
+
+if game.CoreGui:FindFirstChild("HOANG_HUB") then
+    game.CoreGui.HOANG_HUB:Destroy()
+end
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Player = Players.LocalPlayer
+local Character = Player.Character or Player.CharacterAdded:Wait()
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "HOANG_HUB"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.new(0, 570, 0, 370)
+Main.Position = UDim2.new(0.5, -285, 0.5, -185)
+Main.BackgroundColor3 = Color3.fromRGB(15, 13, 24)
+Main.BorderSizePixel = 0
+Main.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = Main
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(155, 70, 255)
+MainStroke.Thickness = 2
+MainStroke.Parent = Main
+
+local Scale = Instance.new("UIScale")
+Scale.Scale = 1
+Scale.Parent = Main
+
+local function UpdateScale()
+    local camera = Workspace.CurrentCamera
+    if not camera then return end
+    local width = camera.ViewportSize.X
+    Scale.Scale = math.clamp(width / 650, 0.58, 1)
+end
+
+UpdateScale()
+Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(UpdateScale)
+
+-- Thanh tiêu đề
+local Top = Instance.new("Frame")
+Top.Size = UDim2.new(1, 0, 0, 48)
+Top.BackgroundColor3 = Color3.fromRGB(35, 20, 55)
+Top.BorderSizePixel = 0
+Top.Parent = Main
+
+local TopCorner = Instance.new("UICorner")
+TopCorner.CornerRadius = UDim.new(0, 12)
+TopCorner.Parent = Top
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -95, 1, 0)
+Title.Position = UDim2.new(0, 14, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "HOANG HUB"
+Title.TextColor3 = Color3.fromRGB(220, 170, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 21
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Top
+
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.new(0, 35, 0, 30)
+Close.Position = UDim2.new(1, -42, 0, 9)
+Close.BackgroundColor3 = Color3.fromRGB(190, 45, 70)
+Close.Text = "X"
+Close.TextColor3 = Color3.new(1,1,1)
+Close.Font = Enum.Font.GothamBold
+Close.TextSize = 16
+Close.Parent = Top
+Instance.new("UICorner", Close).CornerRadius = UDim.new(0, 7)
+
+local Min = Instance.new("TextButton")
+Min.Size = UDim2.new(0, 35, 0, 30)
+Min.Position = UDim2.new(1, -82, 0, 9)
+Min.BackgroundColor3 = Color3.fromRGB(100, 65, 150)
+Min.Text = "-"
+Min.TextColor3 = Color3.new(1,1,1)
+Min.Font = Enum.Font.GothamBold
+Min.TextSize = 20
+Min.Parent = Top
+Instance.new("UICorner", Min).CornerRadius = UDim.new(0, 7)
+
+-- Kéo menu
+local dragging, dragStart, startPos
+Top.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = Main.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local delta = input.Position - dragStart
+        Main.Position = UDim2.new(
+            startPos.X.Scale, startPos.X.Offset + delta.X,
+            startPos.Y.Scale, startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+local minimized = false
+Min.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    Main.Size = minimized and UDim2.new(0, 570, 0, 48)
+        or UDim2.new(0, 570, 0, 370)
+end)
+
+Close.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- Khu vực tab
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 145, 1, -58)
+Sidebar.Position = UDim2.new(0, 8, 0, 54)
+Sidebar.BackgroundColor3 = Color3.fromRGB(25, 21, 36)
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = Main
+Instance.new("UICorner", Sidebar).CornerRadius = UDim.new(0, 8)
+
+local TabList = Instance.new("UIListLayout")
+TabList.Padding = UDim.new(0, 5)
+TabList.SortOrder = Enum.SortOrder.LayoutOrder
+TabList.Parent = Sidebar
+
+local TabPadding = Instance.new("UIPadding")
+TabPadding.PaddingTop = UDim.new(0, 8)
+TabPadding.PaddingLeft = UDim.new(0, 7)
+TabPadding.PaddingRight = UDim.new(0, 7)
+TabPadding.Parent = Sidebar
+
+local Content = Instance.new("ScrollingFrame")
+Content.Size = UDim2.new(1, -165, 1, -65)
+Content.Position = UDim2.new(0, 157, 0, 55)
+Content.BackgroundColor3 = Color3.fromRGB(22, 19, 32)
+Content.BorderSizePixel = 0
+Content.ScrollBarThickness = 4
+Content.ScrollBarImageColor3 = Color3.fromRGB(160, 80, 255)
+Content.CanvasSize = UDim2.new(0, 0, 0, 0)
+Content.Parent = Main
+Instance.new("UICorner", Content).CornerRadius = UDim.new(0, 8)
+
+local ContentLayout = Instance.new("UIListLayout")
+ContentLayout.Padding = UDim.new(0, 7)
+ContentLayout.SortOrder = Enum.SortOrder.LayoutOrder
+ContentLayout.Parent = Content
+
+local ContentPadding = Instance.new("UIPadding")
+ContentPadding.PaddingTop = UDim.new(0, 10)
+ContentPadding.PaddingLeft = UDim.new(0, 10)
+ContentPadding.PaddingRight = UDim.new(0, 10)
+ContentPadding.PaddingBottom = UDim.new(0, 10)
+ContentPadding.Parent = Content
+
+ContentLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    Content.CanvasSize = UDim2.new(0, 0, 0, ContentLayout.AbsoluteContentSize.Y + 25)
+end)
+
+local function ClearContent()
+    for _, v in ipairs(Content:GetChildren()) do
+        if v:IsA("GuiObject") and v ~= ContentLayout
+        and v ~= ContentPadding then
+            v:Destroy()
+        end
+    end
+end
+
+local function AddLabel(text)
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -5, 0, 27)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(205, 175, 255)
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 14
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = Content
+    return label
+end
+
+local function AddButton(text, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -5, 0, 36)
+    button.BackgroundColor3 = Color3.fromRGB(48, 34, 68)
+    button.Text = text
+    button.TextColor3 = Color3.fromRGB(245, 235, 255)
+    button.Font = Enum.Font.Gotham
+    button.TextSize = 13
+    button.Parent = Content
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 7)
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(115, 65, 165)
+    stroke.Thickness = 1
+    stroke.Parent = button
+
+    button.MouseButton1Click:Connect(function()
+        if callback then
+            callback(button)
+        end
+    end)
+    return button
+end
+
+local function AddToggle(text, callback)
+    local active = false
+    local button = AddButton("OFF  |  " .. text, function(b)
+        active = not active
+        b.Text = (active and "ON   |  " or "OFF  |  ") .. text
+        b.BackgroundColor3 = active
+            and Color3.fromRGB(85, 45, 130)
+            or Color3.fromRGB(48, 34, 68)
+        if callback then callback(active) end
+    end)
+    return button
+end
+
+--==================================================
+-- FIX LAG
+--==================================================
+
+local oldLighting = {
+    GlobalShadows = Lighting.GlobalShadows,
+    Brightness = Lighting.Brightness
+}
+
+local function RemoveEffects()
+    for _, obj in ipairs(Lighting:GetChildren()) do
+        if obj:IsA("BlurEffect")
+        or obj:IsA("BloomEffect")
+        or obj:IsA("SunRaysEffect")
+        or obj:IsA("ColorCorrectionEffect")
+        or obj:IsA("DepthOfFieldEffect") then
+            obj.Enabled = false
+        end
+    end
+end
+
+local function RestoreEffects()
+    for _, obj in ipairs(Lighting:GetChildren()) do
+        if obj:IsA("PostEffect") then
+            obj.Enabled = true
+        end
+    end
+end
+
+local function FixLagTab()
+    ClearContent()
+    AddLabel("⚡ TỐI ƯU HIỆU NĂNG")
+
+    AddToggle("Tắt hiệu ứng ánh sáng", function(on)
+        if on then RemoveEffects() else RestoreEffects() end
+    end)
+
+    AddToggle("Tắt bóng toàn bản đồ", function(on)
+        Lighting.GlobalShadows = not on and oldLighting.GlobalShadows or false
+    end)
+
+    AddToggle("Tắt hạt và khói", function(on)
+        for _, obj in ipairs(Workspace:GetDescendants()) do
+            if obj:IsA("ParticleEmitter")
+            or obj:IsA("Trail")
+            or obj:IsA("Beam")
+            or obj:IsA("Smoke")
+            or obj:IsA("Fire")
+            or obj:IsA("Sparkles") then
+                obj.Enabled = not on
+            end
+        end
+    end)
+
+    AddToggle("Tắt đèn trang trí", function(on)
+        for _, obj in ipairs(Workspace:GetDescendants()) do
+            if obj:IsA("PointLight")
+            or obj:IsA("SpotLight")
+            or obj:IsA("SurfaceLight") then
+                obj.Enabled = not on
+            end
+        end
+    end)
+
+    AddToggle("Ẩn decal và texture", function(on)
+        for _, obj in ipairs(Workspace:GetDescendants()) do
+            if obj:IsA("Decal") or obj:IsA("Texture") then
+                obj.Transparency = on and 1 or 0
+            end
+        end
+    end)
+
+    AddToggle("Tắt sóng nước", function(on)
+        Workspace.Terrain.WaterWaveSize = on and 0 or 0.15
+        Workspace.Terrain.WaterWaveSpeed = on and 0 or 10
+    end)
+
+    AddToggle("Tắt mây", function(on)
+        local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds")
+        if clouds then clouds.Enabled = not on end
+    end)
+
+    AddButton("GIẢM CHẤT LƯỢNG ĐỒ HỌA", function()
+        settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+    end)
+
+    AddButton("KHÔI PHỤC ÁNH SÁNG", function()
+        Lighting.GlobalShadows = oldLighting.GlobalShadows
+        Lighting.Brightness = oldLighting.Brightness
+        RestoreEffects()
+    end)
+end
+
+--==================================================
+-- PLAYER
+--==================================================
+
+local function PlayerTab()
+    ClearContent()
+    AddLabel("👤 NHÂN VẬT")
+
+    AddButton("Tăng tốc độ chạy", function()
+        Character = Player.Character or Character
+        local hum = Character:FindFirstChildOfClass("Humanoid")
+        if hum then hum.WalkSpeed = 24 end
+    end)
+
+    AddButton("Tốc độ bình thường", function()
+        local hum = Player.Character and Player.Character:FindFirstChildOfClass("Humanoid")
+        if hum then hum.WalkSpeed = 16 end
+    end)
+
+    AddButton("Tăng lực nhảy", function()
+        local hum = Player.Character and Player.Character:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.UseJumpPower = true
+            hum.JumpPower = 70
+        end
+    end)
+
+    AddButton("Đặt lại lực nhảy", function()
+        local hum = Player.Character and Player.Character:FindFirstChildOfClass("Humanoid")
+        if hum then hum.JumpPower = 50 end
+    end)
+
+    AddButton("Hồi nhân vật", function()
+        local hum = Player.Character and Player.Character:FindFirstChildOfClass("Humanoid")
+        if hum then hum.Health = hum.MaxHealth end
+    end)
+end
+
+--==================================================
+-- TELEPORT
+--==================================================
+
+local function TeleportTab()
+    ClearContent()
+    AddLabel("📍 DỊCH CHUYỂN")
+
+    AddButton("Về vị trí ban đầu", function()
+        local root = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
+        if root then root.CFrame = CFrame.new(0, 10, 0) end
+    end)
+
+    AddButton("Dịch chuyển tới điểm đang chọn", function()
+        AddLabel("Hãy chọn điểm dịch chuyển trong game.")
+    end)
+
+    AddButton("Lưu vị trí hiện tại", function()
+        local root = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
+        if root then
+            _G.HOANG_SAVED_POSITION = root.CFrame
+            AddLabel("Đã lưu vị trí.")
+        end
+    end)
+
+    AddButton("Quay lại vị trí đã lưu", function()
+        local root = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
+        if root and _G.HOANG_SAVED_POSITION then
+            root.CFrame = _G.HOANG_SAVED_POSITION
+        end
+    end)
+end
+
+--==================================================
+-- BRING - TÌM VÀ ĐÁNH DẤU VẬT PHẨM
+--==================================================
+
+local BringNames = {
+    "wood", "log", "stone", "food", "chest",
+    "weapon", "scrap", "fuel", "bandage", "coin"
+}
+
+local BringHighlights = {}
+local function ClearBringHighlights()
+    for _, h in ipairs(BringHighlights) do
+        if h and h.Parent then h:Destroy() end
+    end
+    table.clear(BringHighlights)
+end
+
+local function FindItems(keyword)
+    local results = {}
+    keyword = string.lower(keyword)
+
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if string.find(string.lower(obj.Name), keyword, 1, true) then
+            if obj:IsA("BasePart") or obj:IsA("Model") then
+                table.insert(results, obj)
+            end
+        end
+    end
+    return results
+end
+
+local function MarkItems(keyword)
+    ClearBringHighlights()
+    local results = FindItems(keyword)
+
+    for _, obj in ipairs(results) do
+        local highlight = Instance.new("Highlight")
+        highlight.FillColor = Color3.fromRGB(180, 70, 255)
+        highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+        highlight.Adornee = obj
+        highlight.Parent = obj
+        table.insert(BringHighlights, highlight)
+    end
+
+    return #results
+end
+
+local function BringTab()
+    ClearContent()
+    AddLabel("🧲 BRING - TÌM VẬT PHẨM")
+    AddLabel("Đánh dấu vật phẩm tìm thấy trên bản đồ.")
+
+    for _, name in ipairs(BringNames) do
+        AddButton("TÌM / ĐÁNH DẤU: " .. string.upper(name), function()
+            local count = MarkItems(name)
+            AddLabel("Tìm thấy: " .. count .. " vật thể khớp.")
+        end)
+    end
+
+    AddButton("XÓA TẤT CẢ ĐÁNH DẤU", function()
+        ClearBringHighlights()
+    end)
+
+    AddButton("ĐẾM TẤT CẢ VẬT PHẨM", function()
+        local count = 0
+        for _, obj in ipairs(Workspace:GetDescendants()) do
+            if obj:IsA("Tool") then count = count + 1 end
+        end
+        AddLabel("Số Tool tìm thấy: " .. count)
+    end)
+end
+
+--==================================================
+-- AUTO FARM - TƯƠNG TÁC PROMPT
+--==================================================
+
+local AutoFarmEnabled = false
+local AutoFarmConnection = nil
+local PromptDelay = 0.25
+local LastPrompt = 0
+
+local function GetNearestPrompt()
+    local root = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
+    if not root then return nil end
+
+    local nearest, nearestDistance = nil, math.huge
+
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("ProximityPrompt") and obj.Enabled then
+            local parent = obj.Parent
+            local part = parent:IsA("BasePart") and parent
+                or parent:FindFirstChildWhichIsA("BasePart")
+
+            if part then
+                local distance = (root.Position - part.Position).Magnitude
+                if distance <= obj.MaxActivationDistance + 2
+                and distance < nearestDistance then
+                    nearest = obj
+                    nearestDistance = distance
+                end
+            end
+        end
+    end
+    return nearest
+end
+
+local function StopAutoFarm()
+    AutoFarmEnabled = false
+    if AutoFarmConnection then
+        AutoFarmConnection:Disconnect()
+        AutoFarmConnection = nil
+    end
+end
+
+local function StartAutoFarm()
+    if AutoFarmEnabled then return end
+    AutoFarmEnabled = true
+
+    AutoFarmConnection = RunService.Heartbeat:Connect(function()
+        if not AutoFarmEnabled then return end
+        if os.clock() - LastPrompt < PromptDelay then return end
+
+        local prompt = GetNearestPrompt()
+        if prompt then
+            LastPrompt = os.clock()
+            pcall(function()
+                fireproximityprompt(prompt)
+            end)
+        end
+    end)
+end
+
+local function AutoFarmTab()
+    ClearContent()
+    AddLabel("🌲 AUTO FARM")
+
+    AddToggle("Bật Auto Farm", function(on)
+        if on then StartAutoFarm() else StopAutoFarm() end
+    end)
+
+    AddButton("DỪNG AUTO FARM", function()
+        StopAutoFarm()
+    end)
+
+    AddButton("QUÉT SỐ ĐIỂM TƯƠNG TÁC", function()
+        local count = 0
+        for _, obj in ipairs(Workspace:GetDescendants()) do
+            if obj:IsA("ProximityPrompt") and obj.Enabled then
+                count = count + 1
+            end
+        end
+        AddLabel("Tìm thấy " .. count .. " điểm tương tác.")
+    end)
+
+    AddButton("ĐẶT TỐC ĐỘ TƯƠNG TÁC CHẬM", function()
+        PromptDelay = 0.5
+    end)
+
+    AddButton("ĐẶT TỐC ĐỘ TƯƠNG TÁC NHANH", function()
+        PromptDelay = 0.25
+    end)
+
+    AddLabel("Auto Farm chỉ tương tác với prompt ở gần.")
+end
+
+--==================================================
+-- MUSIC
+--==================================================
+
+local MusicSound = nil
+
+local function MusicTab()
+    ClearContent()
+    AddLabel("🎵 ÂM NHẠC")
+
+    AddButton("DỪNG ÂM THANH HUB", function()
+        if MusicSound then
+            MusicSound:Stop()
+            MusicSound:Destroy()
+            MusicSound = nil
+        end
+    end)
+
+    AddLabel("Nhập ID nhạc bằng cách sửa MusicId trong code.")
+    AddButton("PHÁT NHẠC", function()
+        if MusicSound then MusicSound:Destroy() end
+        MusicSound = Instance.new("Sound")
+        MusicSound.SoundId = "rbxassetid://0"
+        MusicSound.Volume = 0.5
+        MusicSound.Looped = true
+        MusicSound.Parent = game:GetService("SoundService")
+        MusicSound:Play()
+    end)
+end
+
+--==================================================
+-- SETTINGS
+--==================================================
+
+local function SettingsTab()
+    ClearContent()
+    AddLabel("⚙️ CÀI ĐẶT")
+
+    AddButton("Đặt lại kích thước menu", function()
+        Main.Size = UDim2.new(0, 570, 0, 370)
+        minimized = false
+    end)
+
+    AddButton("Ẩn / hiện menu", function()
+        Main.Visible = not Main.Visible
+    end)
+
+    AddButton("Xóa đánh dấu Bring", function()
+        ClearBringHighlights()
+    end)
+
+    AddButton("Dừng tất cả tính năng", function()
+        StopAutoFarm()
+        ClearBringHighlights()
+    end)
+end
+
+--==================================================
+-- TẠO TAB
+--==================================================
+
+local tabs = {
+    {"🎵 ÂM NHẠC", MusicTab},
+    {"⚡ FIX LAG", FixLagTab},
+    {"📍 DỊCH CHUYỂN", TeleportTab},
+    {"👤 NHÂN VẬT", PlayerTab},
+    {"🎒 BRING", BringTab},
+    {"🌲 AUTO FARM", AutoFarmTab},
+    {"⚙️ CÀI ĐẶT", SettingsTab}
+}
+
+for index, tab in ipairs(tabs) do
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, 0, 0, 38)
+    button.BackgroundColor3 = Color3.fromRGB(45, 32, 65)
+    button.Text = tab[1]
+    button.TextColor3 = Color3.fromRGB(235, 220, 255)
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 11
+    button.LayoutOrder = index
+    button.Parent = Sidebar
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 7)
+
+    button.MouseButton1Click:Connect(function()
+        for _, other in ipairs(Sidebar:GetChildren()) do
+            if other:IsA("TextButton") then
+                other.BackgroundColor3 = Color3.fromRGB(45, 32, 65)
+            end
+        end
+        button.BackgroundColor3 = Color3.fromRGB(115, 55, 175)
+        tab[2]()
+    end)
+end
+
+-- Mở mặc định trang Fix Lag
+FixLagTab()
+
+print("HOANG HUB đã khởi chạy.")
